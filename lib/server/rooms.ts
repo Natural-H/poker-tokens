@@ -170,12 +170,12 @@ export function snapshot(code: string, playerId: string | null): RoomSnapshot | 
 export function withLock<T>(code: string, fn: () => Promise<T> | T): Promise<T> {
   const prev = locks.get(code) ?? Promise.resolve();
   const next = prev.then(fn, fn);
-  locks.set(
-    code,
-    next.finally(() => {
+  locks.set(code, next);
+  next
+    .finally(() => {
       if (locks.get(code) === next) locks.delete(code);
-    }),
-  );
+    })
+    .catch(() => {});
   return next;
 }
 

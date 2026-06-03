@@ -73,6 +73,7 @@ export interface HandState {
   minRaise: number;
   pots: Pot[];
   bets: Record<number, number>;
+  streetBets: Record<number, number>;
   folded: number[];
   allIn: number[];
   acted: number[];

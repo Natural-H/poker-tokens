@@ -25,6 +25,7 @@ function putInChips(
   const actual = Math.min(amount, player.chips);
   player.chips -= actual;
   hand.bets[player.seat] = (hand.bets[player.seat] ?? 0) + actual;
+  hand.streetBets[player.seat] = (hand.streetBets[player.seat] ?? 0) + actual;
   return actual;
 }
 
@@ -43,7 +44,7 @@ function isBettingRoundComplete(hand: HandState, seatOrder: number[]): boolean {
   const acted = new Set(hand.acted);
   for (const s of active) {
     if (!acted.has(s)) return false;
-    if ((hand.bets[s] ?? 0) < hand.currentBet) return false;
+    if ((hand.streetBets[s] ?? 0) < hand.currentBet) return false;
   }
   return true;
 }
@@ -56,26 +57,24 @@ function advanceStreet(hand: HandState, seatOrder: number[]): boolean {
     hand.turnSeat = null;
     return true;
   }
+  if (hand.street === 'river') {
+    hand.street = 'showdown';
+    hand.turnSeat = null;
+    return true;
+  }
   const nextCommunity =
     hand.communityRevealed === 0
       ? 3
       : hand.communityRevealed === 3
         ? 4
-        : hand.communityRevealed === 4
-          ? 5
-          : 5;
-  if (nextCommunity === 5) {
-    hand.street = 'showdown';
-    hand.turnSeat = null;
-    hand.communityRevealed = 5;
-    return true;
-  }
+        : 5;
+  hand.communityRevealed = nextCommunity as 0 | 3 | 4 | 5;
   hand.street =
     nextCommunity === 3 ? 'flop' : nextCommunity === 4 ? 'turn' : 'river';
-  hand.communityRevealed = nextCommunity as 0 | 3 | 4 | 5;
   hand.currentBet = 0;
   hand.minRaise = 0;
   hand.acted = [];
+  hand.streetBets = {};
   const dealer = hand.dealerSeat;
   const skip = new Set([...hand.folded, ...hand.allIn]);
   hand.turnSeat = firstToAct(seatOrder, dealer, skip);
@@ -104,7 +103,7 @@ export function applyAction(
   if (hand.allIn.includes(seat)) return { ok: false, error: 'Already all-in' };
   if (player.chips <= 0) return { ok: false, error: 'No chips' };
 
-  const prev = hand.bets[seat] ?? 0;
+  const prev = hand.streetBets[seat] ?? 0;
   let actualPutIn = 0;
   let streetAdvanced = false;
 
@@ -245,7 +244,7 @@ export function getLegalActions(
   bigBlind: number,
 ): LegalActions {
   const seat = player.seat;
-  const prev = hand.bets[seat] ?? 0;
+  const prev = hand.streetBets[seat] ?? 0;
   const toCall = hand.currentBet - prev;
   const inStreet = hand.street;
 

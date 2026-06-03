@@ -5,20 +5,10 @@ import { RoomLobby } from './RoomLobby';
 import { GameTable } from './GameTable';
 import { ConnectionBanner } from './ConnectionBanner';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { leaveRoom } from '@/lib/client/api';
 
 export function RoomView({ code }: { code: string }) {
   const router = useRouter();
   const { snapshot, connected, error } = useRoomStream(code);
-
-  useEffect(() => {
-    return () => {
-      if (snapshot?.you) {
-        void leaveRoom(code);
-      }
-    };
-  }, [code, snapshot?.you]);
 
   if (!snapshot) {
     return (

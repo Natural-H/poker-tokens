@@ -18,7 +18,7 @@ export async function POST(
   });
   const { getRoom } = await import('@/lib/server/rooms');
   const fresh = getRoom(code);
-  if (fresh) broadcast(code, fresh);
+  if (fresh) broadcast(code);
   await clearPlayerCookie();
   return NextResponse.json({ ok: true });
 }

@@ -60,7 +60,7 @@ export function GameTable({ code, room, you }: Props) {
           <StatusBar room={room} you={you} />
 
           <div className='mt-3 flex flex-1 flex-col items-center justify-center'>
-            <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5'>
+            <div className='grid w-full max-w-3xl grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5'>
               {seated.map((p) => (
                 <PlayerSeat
                   key={p.id}
@@ -141,6 +141,7 @@ export function GameTable({ code, room, you }: Props) {
         <AwardPotDialog
           code={code}
           hand={room.hand}
+          players={seated}
           onClose={() => setAwardOpen(false)}
         />
       )}

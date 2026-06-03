@@ -23,7 +23,7 @@ export function PlayerSeat({
 
   return (
     <div
-      className={`relative flex flex-col items-center gap-2 rounded-2xl border-2 p-3 transition ${
+      className={`relative flex min-w-0 flex-col items-center gap-2 overflow-hidden rounded-2xl border-2 p-3 transition ${
         isTurn
           ? 'border-amber-400 bg-amber-500/10 turn-active'
           : folded

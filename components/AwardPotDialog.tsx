@@ -1,17 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import type { HandState } from '@/lib/shared/types';
+import type { HandState, Player } from '@/lib/shared/types';
 import { sendEvent } from '@/lib/client/api';
 import { Modal } from './RebuyDialog';
 
 interface Props {
   code: string;
   hand: HandState;
+  players: Player[];
   onClose: () => void;
 }
 
-export function AwardPotDialog({ code, hand, onClose }: Props) {
+export function AwardPotDialog({ code, hand, players, onClose }: Props) {
   const [potIdx, setPotIdx] = useState(0);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -19,6 +20,11 @@ export function AwardPotDialog({ code, hand, onClose }: Props) {
 
   const pots = hand.pots;
   const current = pots[potIdx];
+
+  function nameForSeat(seat: number): string {
+    const p = players.find((pl) => pl.seat === seat);
+    return p?.name ?? `Seat ${seat}`;
+  }
 
   function toggle(seat: number) {
     const next = new Set(selected);
@@ -69,22 +75,27 @@ export function AwardPotDialog({ code, hand, onClose }: Props) {
   return (
     <Modal title={`Award pot ${potIdx + 1} of ${pots.length} (${current.amount})`} onClose={onClose}>
       <p className='mb-2 text-xs text-zinc-400'>
-        Select seat(s) to award. Splitting shares the pot equally (remainder to the first).
+        Select player(s) to award. Splitting shares the pot equally (remainder to the first).
       </p>
       <ul className='flex flex-col gap-1 rounded-md bg-zinc-900 p-2'>
         {current.eligibleSeats.map((seat) => (
           <li key={seat}>
             <button
               onClick={() => toggle(seat)}
-              className={`w-full rounded-md px-2 py-1.5 text-left text-sm ${
+              className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm ${
                 selected.has(seat)
                   ? 'bg-amber-500/30 text-amber-200'
                   : 'hover:bg-zinc-800'
               }`}
             >
-              Seat {seat}
+              <span className='flex items-center gap-2'>
+                <span className='flex h-6 w-6 items-center justify-center rounded-full bg-zinc-700 text-[10px] font-semibold text-amber-200'>
+                  {nameForSeat(seat).slice(0, 1).toUpperCase()}
+                </span>
+                <span className='font-medium'>{nameForSeat(seat)}</span>
+              </span>
               {selected.has(seat) && selected.size > 1 && (
-                <span className='ml-2 text-[10px] text-amber-400'>
+                <span className='text-[10px] text-amber-400'>
                   {Math.floor(current.amount / selected.size)} each
                 </span>
               )}

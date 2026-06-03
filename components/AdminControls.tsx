@@ -59,18 +59,6 @@ export function AdminControls({ code, room, you, onRebuy, onAwardPot }: Props) {
         </button>
       )}
 
-      {isShowdown && room.hand && room.hand.pots.length === 0 && (
-        <button
-          onClick={() => {
-            void sendEvent(code, { type: 'startHand' });
-          }}
-          disabled={busy}
-          className='rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-medium text-zinc-900 hover:bg-emerald-400 disabled:opacity-50'
-        >
-          Start next hand
-        </button>
-      )}
-
       {isInHand && (
         <button
           onClick={endHandNow}
@@ -81,7 +69,7 @@ export function AdminControls({ code, room, you, onRebuy, onAwardPot }: Props) {
         </button>
       )}
 
-      {room.status === 'betweenHands' && !isInHand && (
+      {room.status === 'betweenHands' && (
         <button
           onClick={() => {
             void sendEvent(code, { type: 'startHand' });
@@ -89,7 +77,7 @@ export function AdminControls({ code, room, you, onRebuy, onAwardPot }: Props) {
           disabled={busy}
           className='rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-medium text-zinc-900 hover:bg-emerald-400 disabled:opacity-50'
         >
-          Start hand
+          Start next hand
         </button>
       )}
 

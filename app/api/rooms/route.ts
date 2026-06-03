@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       startingChips: parsed.data.startingChips,
     });
     await writePlayerCookie({ playerId: adminId, roomCode: room.code });
-    broadcast(room.code, room);
+    broadcast(room.code);
     return NextResponse.json({ code: room.code, playerId: adminId });
   } catch (e) {
     if (e instanceof RoomError) {

@@ -1,62 +1,123 @@
 'use client';
 
 import type { ChipColor } from '@/lib/shared/types';
-import { CHIP_COLORS, breakdownChips, formatChips } from '@/lib/shared/chips';
+import { breakdownChips, formatChips } from '@/lib/shared/chips';
 
-export function ChipStack({
-  chips,
-  max = 4,
+const COLOR_MAP: Record<
+  ChipColor,
+  { face: string; edge: string; dashes: string; label: string }
+> = {
+  white: { face: '#f8fafc', edge: '#cbd5e1', dashes: '#94a3b8', label: '#1e293b' },
+  red: { face: '#ef4444', edge: '#991b1b', dashes: '#fecaca', label: '#ffffff' },
+  green: { face: '#10b981', edge: '#065f46', dashes: '#a7f3d0', label: '#ffffff' },
+  black: { face: '#18181b', edge: '#09090b', dashes: '#71717a', label: '#ffffff' },
+  purple: { face: '#a855f7', edge: '#6b21a8', dashes: '#e9d5ff', label: '#ffffff' },
+  orange: { face: '#f97316', edge: '#9a3412', dashes: '#fed7aa', label: '#ffffff' },
+  blue: { face: '#2563eb', edge: '#1e3a8a', dashes: '#bfdbfe', label: '#ffffff' },
+};
+
+function labelFor(value: number): string {
+  if (value >= 1000) return `${value / 1000}K`;
+  return String(value);
+}
+
+export function PokerChip({
+  color,
+  value,
+  size = 28,
 }: {
-  chips: number;
-  max?: number;
+  color: ChipColor;
+  value: number;
+  size?: number;
 }) {
-  const breakdown = breakdownChips(chips);
-  const visible = breakdown.slice(0, max);
-  const overflow = breakdown.length - visible.length;
-
+  const c = COLOR_MAP[color];
+  const r = size / 2;
+  const innerR = r * 0.78;
+  const labelSize = Math.max(7, Math.floor(size * 0.32));
   return (
-    <div className='flex items-end gap-1'>
-      {visible.map((b, i) => (
-        <Chip key={i} value={b.value} color={b.color} count={b.count} />
-      ))}
-      {overflow > 0 && (
-        <span className='ml-1 text-xs text-zinc-400'>+{overflow}</span>
-      )}
-    </div>
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      aria-label={`${value} chip`}
+      role='img'
+      className='shrink-0 drop-shadow-sm'
+    >
+      <circle cx={r} cy={r} r={r - 0.5} fill={c.edge} />
+      <circle cx={r} cy={r} r={innerR} fill={c.face} />
+      {Array.from({ length: 8 }).map((_, i) => {
+        const angle = (i * Math.PI) / 4;
+        const x1 = r + Math.cos(angle) * (innerR - 0.5);
+        const y1 = r + Math.sin(angle) * (innerR - 0.5);
+        const x2 = r + Math.cos(angle) * (r - 1.2);
+        const y2 = r + Math.sin(angle) * (r - 1.2);
+        return (
+          <line
+            key={i}
+            x1={x1}
+            y1={y1}
+            x2={x2}
+            y2={y2}
+            stroke={c.dashes}
+            strokeWidth={1.2}
+            strokeLinecap='round'
+          />
+        );
+      })}
+      <text
+        x={r}
+        y={r}
+        fill={c.label}
+        fontSize={labelSize}
+        fontWeight={700}
+        textAnchor='middle'
+        dominantBaseline='central'
+        style={{ fontFamily: 'system-ui, sans-serif' }}
+      >
+        {labelFor(value)}
+      </text>
+    </svg>
   );
 }
 
-function Chip({
-  value,
-  color,
-  count,
-}: {
-  value: number;
-  color: ChipColor;
-  count: number;
-}) {
-  const c = CHIP_COLORS[color];
+export function ChipStack({ chips }: { chips: number }) {
+  const breakdown = breakdownChips(chips);
+  if (breakdown.length === 0) return null;
+
   return (
-    <div className='flex items-center gap-0.5'>
-      {Array.from({ length: Math.min(count, 5) }).map((_, i) => (
-        <div
-          key={i}
-          className={`relative h-5 w-5 rounded-full ${c.bg} ring-2 ${c.ring}`}
-          style={{ marginLeft: i === 0 ? 0 : -4 }}
-        >
-          <span
-            className={`absolute inset-0 flex items-center justify-center text-[8px] font-bold ${c.text}`}
-          >
-            {value >= 1000 ? `${value / 1000}k` : value}
-          </span>
-        </div>
-      ))}
-      {count > 5 && (
-        <span className='text-[10px] text-zinc-400'>x{count}</span>
-      )}
-      <span className='ml-1 text-xs font-mono text-zinc-300'>
-        {formatChips(value * count)}
-      </span>
+    <div
+      className='flex w-full flex-wrap items-center justify-center gap-1.5'
+      title={`${formatChips(chips)} chips`}
+    >
+      {breakdown.map((b, i) => {
+        const stacks = Math.min(b.count, 3);
+        const extra = b.count - stacks;
+        return (
+          <div key={i} className='flex items-center'>
+            <div className='flex'>
+              {Array.from({ length: stacks }).map((_, j) => (
+                <div
+                  key={j}
+                  className='-ml-1.5 first:ml-0'
+                  style={{ zIndex: stacks - j }}
+                >
+                  <PokerChip color={b.color} value={b.value} size={26} />
+                </div>
+              ))}
+            </div>
+            {b.count > 1 && (
+              <span className='ml-1 font-mono text-[10px] text-zinc-300'>
+                ×{b.count}
+              </span>
+            )}
+            {extra > 0 && (
+              <span className='ml-0.5 text-[10px] text-zinc-500'>
+                +{extra}
+              </span>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

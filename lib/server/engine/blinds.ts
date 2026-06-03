@@ -49,6 +49,8 @@ export function postBlinds(
   hand.bigBlindSeat = bbSeat;
   hand.bets[sbSeat] = sbAmount;
   hand.bets[bbSeat] = bbAmount;
+  hand.streetBets[sbSeat] = sbAmount;
+  hand.streetBets[bbSeat] = bbAmount;
   hand.currentBet = bbAmount;
   hand.minRaise = config.bigBlind;
   hand.pots = computePots({ bets: hand.bets, folded: hand.folded });

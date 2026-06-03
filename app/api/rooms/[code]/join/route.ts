@@ -44,7 +44,7 @@ export async function POST(
     );
     await writePlayerCookie({ playerId, roomCode: code });
     const fresh = getRoom(code);
-    if (fresh) broadcast(code, fresh);
+    if (fresh) broadcast(code);
     return NextResponse.json({
       playerId,
       seat: result.player.seat,

@@ -1,9 +1,9 @@
 import { SSE_HEARTBEAT_MS } from '@/lib/shared/poker';
-import type { Room } from '@/lib/shared/types';
 import { snapshot } from './rooms';
 
 type Subscriber = {
   controller: ReadableStreamDefaultController<Uint8Array>;
+  playerId: string | null;
 };
 
 declare global {
@@ -42,26 +42,12 @@ function ensureHeartbeat(code: string): void {
   hearts.set(code, t);
 }
 
-export function broadcast(code: string, room: Room): void {
+export function broadcast(code: string): void {
   const subs = broadcasters.get(code);
   if (!subs || subs.size === 0) return;
   for (const sub of subs) {
-    const data = JSON.stringify(snapshot(code, null)?.room ?? room);
-    const payload = encoder.encode(`event: state\ndata: ${data}\n\n`);
-    try {
-      sub.controller.enqueue(payload);
-    } catch {
-      subs.delete(sub);
-    }
-  }
-}
-
-export function broadcastSnapshot(code: string, playerId: string): void {
-  const subs = broadcasters.get(code);
-  if (!subs || subs.size === 0) return;
-  const snap = snapshot(code, playerId);
-  if (!snap) return;
-  for (const sub of subs) {
+    const snap = snapshot(code, sub.playerId);
+    if (!snap) continue;
     const payload = encoder.encode(`event: state\ndata: ${JSON.stringify(snap)}\n\n`);
     try {
       sub.controller.enqueue(payload);
@@ -82,7 +68,7 @@ export function createSseResponse(
 ): Response {
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
-      const sub: Subscriber = { controller };
+      const sub: Subscriber = { controller, playerId };
       let set = broadcasters.get(code);
       if (!set) {
         set = new Set();

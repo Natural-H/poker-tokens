@@ -35,6 +35,7 @@ function makeHand(dealerSeat: number): HandState {
     minRaise: 0,
     pots: [],
     bets: {},
+    streetBets: {},
     folded: [],
     allIn: [],
     acted: [],

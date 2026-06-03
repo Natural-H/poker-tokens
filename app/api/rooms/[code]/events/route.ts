@@ -54,6 +54,6 @@ export async function POST(
   }
 
   const fresh = getRoom(code);
-  if (fresh) broadcast(code, fresh);
+  if (fresh) broadcast(code);
   return NextResponse.json({ ok: true, version: fresh?.version ?? 0 });
 }

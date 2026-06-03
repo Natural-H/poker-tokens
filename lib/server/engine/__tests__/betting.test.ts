@@ -27,6 +27,7 @@ function makeHand(): HandState {
     minRaise: 10,
     pots: [{ amount: 15, eligibleSeats: [0, 1, 2] }],
     bets: { 1: 5, 2: 10 },
+    streetBets: { 1: 5, 2: 10 },
     folded: [],
     allIn: [],
     acted: [],
@@ -174,6 +175,7 @@ describe('getLegalActions', () => {
     hand.street = 'flop';
     hand.currentBet = 0;
     hand.bets[0] = 0;
+    hand.streetBets[0] = 0;
     const actions = getLegalActions(hand, players[0], 10);
     expect(actions.canCheck).toBe(true);
     expect(actions.canBet).toBe(true);

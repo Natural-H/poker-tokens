@@ -65,6 +65,7 @@ function startHandInternal(room: Room): void {
     minRaise: 0,
     pots: [],
     bets: {},
+    streetBets: {},
     folded: [],
     allIn: [],
     acted: [],
